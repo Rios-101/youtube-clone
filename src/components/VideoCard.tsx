@@ -1,6 +1,7 @@
 import * as React from "react";
-import { View, Text, Image, StyleSheet, Pressable, Animated } from "react-native";
+import { View, Text, Image, StyleSheet, Pressable } from "react-native";
 import { VideoItem } from "../services/youtubeAPI";
+import { useHover } from "../context/HoverContext";
 
 interface VideoCardProps {
   video: VideoItem;
@@ -16,20 +17,6 @@ const styles = StyleSheet.create({
     position: "relative",
     borderRadius: 12,
   },
-  cardContentHovered: {
-    position: "absolute",
-    top: -8,
-    left: -8,
-    right: -8,
-    zIndex: 99999,
-    backgroundColor: "#ffffff",
-    borderRadius: 16,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.3,
-    shadowRadius: 24,
-    elevation: 50,
-  },
   thumbnailContainer: {
     position: "relative",
     width: "100%",
@@ -37,11 +24,6 @@ const styles = StyleSheet.create({
     backgroundColor: "#202020",
     borderRadius: 12,
     overflow: "hidden",
-     zIndex: 0
-  },
-  thumbnailContainerHovered: {
-    borderBottomLeftRadius: 0,
-    borderBottomRightRadius: 0,
   },
   thumbnail: {
     width: "100%",
@@ -51,20 +33,12 @@ const styles = StyleSheet.create({
     paddingTop: 12,
     paddingRight: 8,
   },
-  videoInfoHovered: {
-    paddingHorizontal: 12,
-    paddingBottom: 12,
-  },
   title: {
     fontSize: 14,
     fontWeight: "500",
     color: "#0f0f0f",
     marginBottom: 4,
     lineHeight: 20,
-  },
-  titleHovered: {
-    fontSize: 15,
-    fontWeight: "600",
   },
   channelName: {
     fontSize: 12,
@@ -74,15 +48,6 @@ const styles = StyleSheet.create({
   viewsAndDate: {
     fontSize: 12,
     color: "#606060",
-  },
-  description: {
-    fontSize: 12,
-    color: "#0f0f0f",
-    lineHeight: 18,
-    marginTop: 8,
-    paddingTop: 8,
-    borderTopWidth: 1,
-    borderTopColor: "#e5e5e5",
   },
   timestampBadge: {
     position: "absolute",
@@ -101,10 +66,9 @@ const styles = StyleSheet.create({
 });
 
 const VideoCard: React.FC<VideoCardProps> = ({ video }) => {
-  const [isHovered, setIsHovered] = React.useState(false);
-  const [showExpandedCard, setShowExpandedCard] = React.useState(false);
-  const scaleAnim = React.useRef(new Animated.Value(1)).current;
+  const { setHoveredVideo } = useHover();
   const hoverTimeoutRef = React.useRef<NodeJS.Timeout | null>(null);
+  const cardRef = React.useRef<any>(null);
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
@@ -127,39 +91,31 @@ const VideoCard: React.FC<VideoCardProps> = ({ video }) => {
   };
 
   const handleHoverIn = () => {
-    setIsHovered(true);
-
-    // Delay the expanded card appearance
+    // Delay before showing hover overlay
     hoverTimeoutRef.current = setTimeout(() => {
-      setShowExpandedCard(true);
-
-      // Animate the card expansion
-      Animated.spring(scaleAnim, {
-        toValue: 1.1,
-        tension: 50,
-        friction: 7,
-        useNativeDriver: true,
-      }).start();
-    }, 500); // 500ms delay before showing expanded card
+      if (cardRef.current) {
+        // Get the DOM element position
+        const element = cardRef.current;
+        if (element && element.getBoundingClientRect) {
+          const rect = element.getBoundingClientRect();
+          setHoveredVideo(video, {
+            x: rect.left,
+            y: rect.top,
+            width: rect.width,
+            height: rect.height,
+          });
+        }
+      }
+    }, 500);
   };
 
   const handleHoverOut = () => {
-    setIsHovered(false);
-    setShowExpandedCard(false);
-
-    // Clear the timeout if user moves away before expansion
+    // Clear timeout if user leaves before 500ms
     if (hoverTimeoutRef.current) {
       clearTimeout(hoverTimeoutRef.current);
       hoverTimeoutRef.current = null;
     }
-
-    // Reset animations
-    Animated.spring(scaleAnim, {
-      toValue: 1,
-      tension: 50,
-      friction: 7,
-      useNativeDriver: true,
-    }).start();
+    setHoveredVideo(null, null);
   };
 
   React.useEffect(() => {
@@ -172,24 +128,13 @@ const VideoCard: React.FC<VideoCardProps> = ({ video }) => {
 
   return (
     <Pressable
+      ref={cardRef}
       onHoverIn={handleHoverIn}
       onHoverOut={handleHoverOut}
       style={styles.container}
     >
-      <Animated.View
-        style={[
-          showExpandedCard ? styles.cardContentHovered : styles.cardContent,
-          {
-            transform: [{ scale: scaleAnim }],
-          },
-        ]}
-      >
-        <View
-          style={[
-            styles.thumbnailContainer,
-            showExpandedCard && styles.thumbnailContainerHovered,
-          ]}
-        >
+      <View style={styles.cardContent}>
+        <View style={styles.thumbnailContainer}>
           <Image
             source={{ uri: video.snippet.thumbnails.high.url }}
             style={styles.thumbnail}
@@ -199,16 +144,8 @@ const VideoCard: React.FC<VideoCardProps> = ({ video }) => {
             <Text style={styles.timestampText}>10:23</Text>
           </View>
         </View>
-        <View
-          style={[
-            styles.videoInfo,
-            showExpandedCard && styles.videoInfoHovered,
-          ]}
-        >
-          <Text
-            style={[styles.title, showExpandedCard && styles.titleHovered]}
-            numberOfLines={showExpandedCard ? 3 : 2}
-          >
+        <View style={styles.videoInfo}>
+          <Text style={styles.title} numberOfLines={2}>
             {video.snippet.title}
           </Text>
           <Text style={styles.channelName} numberOfLines={1}>
@@ -217,13 +154,8 @@ const VideoCard: React.FC<VideoCardProps> = ({ video }) => {
           <Text style={styles.viewsAndDate}>
             {formatDate(video.snippet.publishedAt)}
           </Text>
-          {showExpandedCard && (
-            <Text style={styles.description} numberOfLines={3}>
-              {video.snippet.description || "No description available"}
-            </Text>
-          )}
         </View>
-      </Animated.View>
+      </View>
     </Pressable>
   );
 };

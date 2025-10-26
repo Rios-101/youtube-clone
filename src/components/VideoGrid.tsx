@@ -8,6 +8,8 @@ import {
 } from "react-native";
 import { searchVideos, VideoItem } from "../services/youtubeAPI";
 import VideoCard from "./VideoCard";
+import { HoverProvider } from "../context/HoverContext";
+import HoverOverlay from "./HoverOverlay";
 
 const styles = StyleSheet.create({
   container: {
@@ -39,7 +41,7 @@ const styles = StyleSheet.create({
   },
 });
 
-const VideoGrid: React.FC = () => {
+const VideoGridContent: React.FC = () => {
   const [videos, setVideos] = React.useState<VideoItem[]>([]);
   const [loading, setLoading] = React.useState(false);
   const [nextPageToken, setNextPageToken] = React.useState<string | undefined>();
@@ -111,7 +113,16 @@ const VideoGrid: React.FC = () => {
         onEndReachedThreshold={0.5}
         ListFooterComponent={renderFooter}
       />
+      <HoverOverlay />
     </View>
+  );
+};
+
+const VideoGrid: React.FC = () => {
+  return (
+    <HoverProvider>
+      <VideoGridContent />
+    </HoverProvider>
   );
 };
 
