@@ -1,6 +1,7 @@
 import * as React from "react";
 import { View, Text, Image, StyleSheet, Animated, Pressable } from "react-native";
 import { useHover } from "../context/HoverContext";
+import { useResponsive } from "../hooks/useResponsive";
 
 const styles = StyleSheet.create({
   overlay: {
@@ -190,8 +191,14 @@ const styles = StyleSheet.create({
 
 const HoverOverlay: React.FC = () => {
   const { hoveredVideo, hoverPosition, setHoveredVideo } = useHover();
+  const { isMobile, isTablet } = useResponsive();
   const scaleAnim = React.useRef(new Animated.Value(1)).current;
   const [showDropdown, setShowDropdown] = React.useState(false);
+
+  // Disable hover overlay on mobile and tablet devices
+  if (isMobile || isTablet) {
+    return null;
+  }
 
   React.useEffect(() => {
     if (hoveredVideo && hoverPosition) {

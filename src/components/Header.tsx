@@ -3,6 +3,8 @@ import { View, Text, StyleSheet, TextInput, Pressable } from "react-native";
 import { IoMenu, IoSearch, IoNotificationsOutline, IoLogoYoutube } from "react-icons/io5";
 import { MdVideoCall } from "react-icons/md";
 import { useSearch } from "../context/SearchContext";
+import { useSidebar } from "../context/SidebarContext";
+import { useResponsive } from "../hooks/useResponsive";
 
 const styles = StyleSheet.create({
   container: {
@@ -55,8 +57,16 @@ const styles = StyleSheet.create({
   centerSection: {
     flex: 1,
     maxWidth: 640,
-    marginHorizontal: 40,
     flexDirection: "row",
+  },
+  centerSectionDesktop: {
+    marginHorizontal: 40,
+  },
+  centerSectionTablet: {
+    marginHorizontal: 16,
+  },
+  centerSectionMobile: {
+    marginHorizontal: 8,
   },
   searchContainer: {
     flex: 1,
@@ -93,6 +103,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 8,
   },
+  rightSectionMobile: {
+    gap: 4,
+  },
+  logoTextHidden: {
+    display: "none",
+  },
   iconButton: {
     width: 40,
     height: 40,
@@ -120,6 +136,8 @@ const styles = StyleSheet.create({
 
 const Header: React.FC = () => {
   const { searchQuery: globalSearchQuery, setSearchQuery: setGlobalSearchQuery } = useSearch();
+  const { toggleSidebar } = useSidebar();
+  const { isMobile, isTablet, isDesktop } = useResponsive();
   const [inputValue, setInputValue] = React.useState(globalSearchQuery);
   const [hoveredButton, setHoveredButton] = React.useState<string | null>(null);
 
@@ -138,16 +156,21 @@ const Header: React.FC = () => {
   return (
     <View style={styles.container}>
       <View style={styles.leftSection}>
-        <Pressable style={styles.menuButton}>
+        <Pressable style={styles.menuButton} onPress={toggleSidebar}>
           <IoMenu size={24} color="#030303" />
         </Pressable>
         <View style={styles.logo}>
           <IoLogoYoutube size={32} color="#FF0000" />
-          <Text style={styles.logoText}>YouTube</Text>
+          {!isMobile && <Text style={styles.logoText}>YouTube</Text>}
         </View>
       </View>
 
-      <View style={styles.centerSection}>
+      <View style={[
+        styles.centerSection,
+        isDesktop && styles.centerSectionDesktop,
+        isTablet && styles.centerSectionTablet,
+        isMobile && styles.centerSectionMobile,
+      ]}>
         <View style={styles.searchContainer}>
           <TextInput
             style={styles.searchInput}
@@ -164,26 +187,33 @@ const Header: React.FC = () => {
         </View>
       </View>
 
-      <View style={styles.rightSection}>
-        <Pressable
-          onHoverIn={() => setHoveredButton("create")}
-          onHoverOut={() => setHoveredButton(null)}
-          style={[
-            styles.iconButton,
-            hoveredButton === "create" && styles.iconButtonHover,
-          ]}
-        >
-          <MdVideoCall size={24} color="#030303" />
-        </Pressable>
-        <Pressable
-          onHoverIn={() => setHoveredButton("notifications")}
-          onHoverOut={() => setHoveredButton(null)}
-          style={[
-            styles.iconButton,
-            hoveredButton === "notifications" && styles.iconButtonHover,
-          ]}
-        >
-          <IoNotificationsOutline size={24} color="#030303" />
+      <View style={[styles.rightSection, isMobile && styles.rightSectionMobile]}>
+        {!isMobile && (
+          <Pressable
+            onHoverIn={() => setHoveredButton("create")}
+            onHoverOut={() => setHoveredButton(null)}
+            style={[
+              styles.iconButton,
+              hoveredButton === "create" && styles.iconButtonHover,
+            ]}
+          >
+            <MdVideoCall size={24} color="#030303" />
+          </Pressable>
+        )}
+        {!isMobile && (
+          <Pressable
+            onHoverIn={() => setHoveredButton("notifications")}
+            onHoverOut={() => setHoveredButton(null)}
+            style={[
+              styles.iconButton,
+              hoveredButton === "notifications" && styles.iconButtonHover,
+            ]}
+          >
+            <IoNotificationsOutline size={24} color="#030303" />
+          </Pressable>
+        )}
+        <Pressable style={styles.iconButton}>
+          <IoSearch size={24} color="#030303" style={{ display: isMobile ? 'flex' : 'none' }} />
         </Pressable>
         <View style={styles.userAvatar} />
       </View>

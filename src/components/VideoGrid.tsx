@@ -11,6 +11,7 @@ import VideoCard from "./VideoCard";
 import { HoverProvider } from "../context/HoverContext";
 import HoverOverlay from "./HoverOverlay";
 import { useSearch } from "../context/SearchContext";
+import { useResponsive } from "../hooks/useResponsive";
 
 const styles = StyleSheet.create({
   container: {
@@ -40,14 +41,32 @@ const styles = StyleSheet.create({
     width: "32%",
     marginBottom: 16,
   },
+  itemContainerMobile: {
+    width: "100%",
+  },
+  itemContainerTablet: {
+    width: "48%",
+  },
 });
 
 const VideoGridContent: React.FC = () => {
   const { searchQuery } = useSearch();
+  const { isMobile, isTablet } = useResponsive();
   const [videos, setVideos] = React.useState<VideoItem[]>([]);
   const [loading, setLoading] = React.useState(false);
   const [nextPageToken, setNextPageToken] = React.useState<string | undefined>();
   const [error, setError] = React.useState<string | null>(null);
+
+  // Calculate number of columns based on screen size
+  const numColumns = isMobile ? 1 : isTablet ? 2 : 3;
+  const [currentColumns, setCurrentColumns] = React.useState(numColumns);
+
+  // Update columns when screen size changes
+  React.useEffect(() => {
+    if (numColumns !== currentColumns) {
+      setCurrentColumns(numColumns);
+    }
+  }, [numColumns]);
 
   const loadVideos = async (isInitial = false) => {
     if (loading) return;
@@ -80,7 +99,11 @@ const VideoGridContent: React.FC = () => {
   };
 
   const renderItem = ({ item }: { item: VideoItem }) => (
-    <View style={styles.itemContainer}>
+    <View style={[
+      styles.itemContainer,
+      isMobile && styles.itemContainerMobile,
+      isTablet && styles.itemContainerTablet,
+    ]}>
       <VideoCard video={item} />
     </View>
   );
@@ -105,11 +128,12 @@ const VideoGridContent: React.FC = () => {
   return (
     <View style={styles.container}>
       <FlatList
+        key={currentColumns}
         data={videos}
         renderItem={renderItem}
         keyExtractor={(item, index) => `${item.id.videoId}-${index}`}
-        numColumns={3}
-        columnWrapperStyle={styles.columnWrapper}
+        numColumns={currentColumns}
+        columnWrapperStyle={currentColumns > 1 ? styles.columnWrapper : undefined}
         contentContainerStyle={styles.contentContainer}
         onEndReached={handleEndReached}
         onEndReachedThreshold={0.5}

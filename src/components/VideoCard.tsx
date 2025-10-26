@@ -2,6 +2,7 @@ import * as React from "react";
 import { View, Text, Image, StyleSheet, Pressable } from "react-native";
 import { VideoItem } from "../services/youtubeAPI";
 import { useHover } from "../context/HoverContext";
+import { useResponsive } from "../hooks/useResponsive";
 
 interface VideoCardProps {
   video: VideoItem;
@@ -40,14 +41,24 @@ const styles = StyleSheet.create({
     marginBottom: 4,
     lineHeight: 20,
   },
+  titleMobile: {
+    fontSize: 16,
+    lineHeight: 22,
+  },
   channelName: {
     fontSize: 12,
     color: "#606060",
     marginBottom: 2,
   },
+  channelNameMobile: {
+    fontSize: 14,
+  },
   viewsAndDate: {
     fontSize: 12,
     color: "#606060",
+  },
+  viewsAndDateMobile: {
+    fontSize: 14,
   },
   timestampBadge: {
     position: "absolute",
@@ -67,6 +78,7 @@ const styles = StyleSheet.create({
 
 const VideoCard: React.FC<VideoCardProps> = ({ video }) => {
   const { setHoveredVideo } = useHover();
+  const { isMobile } = useResponsive();
   const hoverTimeoutRef = React.useRef<number | null>(null);
   const cardRef = React.useRef<any>(null);
 
@@ -145,13 +157,13 @@ const VideoCard: React.FC<VideoCardProps> = ({ video }) => {
           </View>
         </View>
         <View style={styles.videoInfo}>
-          <Text style={styles.title} numberOfLines={2}>
+          <Text style={[styles.title, isMobile && styles.titleMobile]} numberOfLines={2}>
             {video.snippet.title}
           </Text>
-          <Text style={styles.channelName} numberOfLines={1}>
+          <Text style={[styles.channelName, isMobile && styles.channelNameMobile]} numberOfLines={1}>
             {video.snippet.channelTitle}
           </Text>
-          <Text style={styles.viewsAndDate}>
+          <Text style={[styles.viewsAndDate, isMobile && styles.viewsAndDateMobile]}>
             {formatDate(video.snippet.publishedAt)}
           </Text>
         </View>

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { View, Text, StyleSheet, Pressable, ScrollView } from "react-native";
+import { View, Text, StyleSheet, Pressable, ScrollView, Modal } from "react-native";
 import {
   IoHome,
   IoPersonOutline
@@ -14,6 +14,8 @@ import {
   MdDownload
 } from "react-icons/md";
 import { SiYoutubeshorts } from "react-icons/si";
+import { useSidebar } from "../context/SidebarContext";
+import { useResponsive } from "../hooks/useResponsive";
 
 const styles = StyleSheet.create({
   container: {
@@ -68,6 +70,25 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     paddingVertical: 8,
   },
+  mobileDrawer: {
+    position: "absolute",
+    left: 0,
+    top: 0,
+    bottom: 0,
+    zIndex: 1000,
+  },
+  overlay: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    top: 0,
+    bottom: 0,
+    backgroundColor: "rgba(0, 0, 0, 0.5)",
+    zIndex: 999,
+  },
+  hidden: {
+    display: "none",
+  },
 });
 
 interface MenuItem {
@@ -101,6 +122,8 @@ const subscriptionItems: MenuItem[] = [
 ];
 
 const Sidebar: React.FC = () => {
+  const { isOpen, closeSidebar } = useSidebar();
+  const { isMobile, isTablet } = useResponsive();
   const [activeItem, setActiveItem] = React.useState("home");
   const [hoveredItem, setHoveredItem] = React.useState<string | null>(null);
 
@@ -111,7 +134,12 @@ const Sidebar: React.FC = () => {
     return (
       <Pressable
         key={item.id}
-        onPress={() => setActiveItem(item.id)}
+        onPress={() => {
+          setActiveItem(item.id);
+          if (isMobile || isTablet) {
+            closeSidebar();
+          }
+        }}
         onHoverIn={() => setHoveredItem(item.id)}
         onHoverOut={() => setHoveredItem(null)}
         style={[
@@ -128,7 +156,7 @@ const Sidebar: React.FC = () => {
     );
   };
 
-  return (
+  const sidebarContent = (
     <View style={styles.container}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
         {mainMenuItems.map(renderMenuItem)}
@@ -143,6 +171,23 @@ const Sidebar: React.FC = () => {
         {subscriptionItems.map(renderMenuItem)}
       </ScrollView>
     </View>
+  );
+
+  // Desktop: always show sidebar
+  if (!isMobile && !isTablet) {
+    return sidebarContent;
+  }
+
+  // Mobile/Tablet: drawer that opens/closes
+  return (
+    <>
+      {isOpen && (
+        <Pressable style={styles.overlay} onPress={closeSidebar} />
+      )}
+      <View style={[styles.mobileDrawer, !isOpen && styles.hidden]}>
+        {sidebarContent}
+      </View>
+    </>
   );
 };
 

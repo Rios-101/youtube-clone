@@ -4,6 +4,7 @@ import Header from "../components/Header";
 import Sidebar from "../components/Sidebar";
 import VideoGrid from "../components/VideoGrid";
 import { SearchProvider } from "../context/SearchContext";
+import { SidebarProvider } from "../context/SidebarContext";
 
 const styles = StyleSheet.create({
   container: {
@@ -28,15 +29,17 @@ const styles = StyleSheet.create({
 const Home = () => {
   return (
     <SearchProvider>
-      <View style={styles.container}>
-        <Header />
-        <View style={styles.mainContent}>
-          <Sidebar />
-          <View style={styles.contentArea}>
-            <VideoGrid />
+      <SidebarProvider>
+        <View style={styles.container}>
+          <Header />
+          <View style={styles.mainContent}>
+            <Sidebar />
+            <View style={styles.contentArea}>
+              <VideoGrid />
+            </View>
           </View>
         </View>
-      </View>
+      </SidebarProvider>
     </SearchProvider>
   );
 };
