@@ -120,7 +120,6 @@ const styles = StyleSheet.create({
     color: "#0f0f0f",
     fontWeight: "500",
   },
-  // Clock icon for Watch Later
   clockIcon: {
     width: 18,
     height: 18,
@@ -140,7 +139,6 @@ const styles = StyleSheet.create({
     top: 2,
     left: 7,
   },
-  // Queue/Playlist icon
   queueIconContainer: {
     width: 20,
     height: 20,
@@ -160,7 +158,7 @@ const styles = StyleSheet.create({
   queueLineLong: {
     width: 18,
   },
-  // Dropdown menu styles
+  
   dropdown: {
     position: "absolute",
     top: -150,
@@ -214,11 +212,11 @@ const HoverOverlay: React.FC = () => {
   }, [hoveredVideo, hoverPosition]);
 
   const handleMouseEnter = () => {
-    // Keep overlay visible when hovering over it
+   
   };
 
   const handleMouseLeave = () => {
-    // Close overlay when leaving
+  
     setShowDropdown(false);
     setHoveredVideo(null, null);
   };

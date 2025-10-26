@@ -98,18 +98,28 @@ interface MenuItem {
 }
 
 const mainMenuItems: MenuItem[] = [
+  // @ts-ignore - react-icons type issue
   { id: "home", label: "Home", icon: <IoHome size={24} color="#030303" /> },
+  // @ts-ignore - react-icons type issue
   { id: "shorts", label: "Shorts", icon: <SiYoutubeshorts size={24} color="#030303" /> },
+  // @ts-ignore - react-icons type issue
   { id: "subscriptions", label: "Subscriptions", icon: <MdSubscriptions size={24} color="#030303" /> },
 ];
 
 const libraryMenuItems: MenuItem[] = [
+  // @ts-ignore - react-icons type issue
   { id: "you", label: "You", icon: <IoPersonOutline size={24} color="#030303" /> },
+  // @ts-ignore - react-icons type issue
   { id: "history", label: "History", icon: <MdHistory size={24} color="#030303" /> },
+  // @ts-ignore - react-icons type issue
   { id: "playlists", label: "Playlists", icon: <MdPlaylistPlay size={24} color="#030303" /> },
+  // @ts-ignore - react-icons type issue
   { id: "your-videos", label: "Your videos", icon: <MdVideoLibrary size={24} color="#030303" /> },
+  // @ts-ignore - react-icons type issue
   { id: "watch-later", label: "Watch later", icon: <MdWatchLater size={24} color="#030303" /> },
+  // @ts-ignore - react-icons type issue
   { id: "liked", label: "Liked videos", icon: <MdThumbUpAlt size={24} color="#030303" /> },
+  // @ts-ignore - react-icons type issue
   { id: "downloads", label: "Downloads", icon: <MdDownload size={24} color="#030303" /> },
 ];
 

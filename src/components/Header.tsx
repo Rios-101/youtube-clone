@@ -1,12 +1,46 @@
 import * as React from "react";
-import { View, Text, StyleSheet, TextInput, Pressable } from "react-native";
+import { View, Text, StyleSheet, TextInput, Pressable, ViewStyle, TextStyle } from "react-native";
 import { IoMenu, IoSearch, IoNotificationsOutline, IoLogoYoutube } from "react-icons/io5";
 import { MdVideoCall } from "react-icons/md";
 import { useSearch } from "../context/SearchContext";
 import { useSidebar } from "../context/SidebarContext";
 import { useResponsive } from "../hooks/useResponsive";
 
-const styles = StyleSheet.create({
+
+interface WebViewStyle extends ViewStyle {
+  cursor?: string;
+  gap?: number;
+}
+
+
+interface WebTextStyle extends TextStyle {
+  outlineStyle?: string;
+}
+
+const styles = StyleSheet.create<{
+  container: ViewStyle;
+  leftSection: ViewStyle;
+  menuButton: WebViewStyle;
+  menuIcon: ViewStyle;
+  logo: WebViewStyle;
+  logoIcon: ViewStyle;
+  logoText: TextStyle;
+  centerSection: ViewStyle;
+  centerSectionDesktop: ViewStyle;
+  centerSectionTablet: ViewStyle;
+  centerSectionMobile: ViewStyle;
+  searchContainer: ViewStyle;
+  searchInput: WebTextStyle;
+  searchButton: WebViewStyle;
+  searchIcon: ViewStyle;
+  rightSection: WebViewStyle;
+  rightSectionMobile: WebViewStyle;
+  logoTextHidden: ViewStyle;
+  iconButton: WebViewStyle;
+  iconButtonHover: ViewStyle;
+  icon: ViewStyle;
+  userAvatar: ViewStyle;
+}>({
   container: {
     height: 56,
     backgroundColor: "#ffffff",
@@ -40,7 +74,7 @@ const styles = StyleSheet.create({
   logo: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 5
+    gap: 5,
   },
   logoIcon: {
     width: 32,
@@ -157,9 +191,11 @@ const Header: React.FC = () => {
     <View style={styles.container}>
       <View style={styles.leftSection}>
         <Pressable style={styles.menuButton} onPress={toggleSidebar}>
+          {/* @ts-ignore - react-icons type issue */}
           <IoMenu size={24} color="#030303" />
         </Pressable>
         <View style={styles.logo}>
+          {/* @ts-ignore - react-icons type issue */}
           <IoLogoYoutube size={32} color="#FF0000" />
           {!isMobile && <Text style={styles.logoText}>YouTube</Text>}
         </View>
@@ -182,6 +218,7 @@ const Header: React.FC = () => {
             onKeyPress={handleKeyPress}
           />
           <Pressable style={styles.searchButton} onPress={handleSearch}>
+            {/* @ts-ignore - react-icons type issue */}
             <IoSearch size={20} color="#030303" />
           </Pressable>
         </View>
@@ -197,6 +234,7 @@ const Header: React.FC = () => {
               hoveredButton === "create" && styles.iconButtonHover,
             ]}
           >
+            {/* @ts-ignore - react-icons type issue */}
             <MdVideoCall size={24} color="#030303" />
           </Pressable>
         )}
@@ -209,12 +247,16 @@ const Header: React.FC = () => {
               hoveredButton === "notifications" && styles.iconButtonHover,
             ]}
           >
+            {/* @ts-ignore - react-icons type issue */}
             <IoNotificationsOutline size={24} color="#030303" />
           </Pressable>
         )}
-        <Pressable style={styles.iconButton}>
-          <IoSearch size={24} color="#030303" style={{ display: isMobile ? 'flex' : 'none' }} />
-        </Pressable>
+        {isMobile && (
+          <Pressable style={styles.iconButton}>
+            {/* @ts-ignore - react-icons type issue */}
+            <IoSearch size={24} color="#030303" />
+          </Pressable>
+        )}
         <View style={styles.userAvatar} />
       </View>
     </View>

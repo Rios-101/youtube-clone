@@ -13,9 +13,8 @@ export interface ResponsiveValues {
 }
 
 const BREAKPOINTS = {
-  mobile: 768,    // 0-767: mobile
-  tablet: 1024,   // 768-1023: tablet
-  // 1024+: desktop
+  mobile: 768,   
+  tablet: 1024,  
 };
 
 const getBreakpoint = (width: number): BreakpointType => {

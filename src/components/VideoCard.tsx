@@ -103,10 +103,8 @@ const VideoCard: React.FC<VideoCardProps> = ({ video }) => {
   };
 
   const handleHoverIn = () => {
-    // Delay before showing hover overlay
     hoverTimeoutRef.current = setTimeout(() => {
       if (cardRef.current) {
-        // Get the DOM element position
         const element = cardRef.current;
         if (element && element.getBoundingClientRect) {
           const rect = element.getBoundingClientRect();
@@ -122,12 +120,11 @@ const VideoCard: React.FC<VideoCardProps> = ({ video }) => {
   };
 
   const handleHoverOut = () => {
-    // Clear timeout if user leaves before 500ms
+    
     if (hoverTimeoutRef.current) {
       clearTimeout(hoverTimeoutRef.current);
       hoverTimeoutRef.current = null;
     }
-    // Don't hide the overlay here - let the HoverOverlay handle it when mouse leaves
   };
 
   React.useEffect(() => {

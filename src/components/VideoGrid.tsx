@@ -8,6 +8,7 @@ import {
 } from "react-native";
 import { searchVideos, VideoItem } from "../services/youtubeAPI";
 import VideoCard from "./VideoCard";
+import VideoCardSkeleton from "./VideoCardSkeleton";
 import { HoverProvider } from "../context/HoverContext";
 import HoverOverlay from "./HoverOverlay";
 import { useSearch } from "../context/SearchContext";
@@ -108,8 +109,18 @@ const VideoGridContent: React.FC = () => {
     </View>
   );
 
+  const renderSkeleton = () => (
+    <View style={[
+      styles.itemContainer,
+      isMobile && styles.itemContainerMobile,
+      isTablet && styles.itemContainerTablet,
+    ]}>
+      <VideoCardSkeleton />
+    </View>
+  );
+
   const renderFooter = () => {
-    if (!loading) return null;
+    if (!loading || videos.length === 0) return null;
     return (
       <View style={styles.loadingContainer}>
         <ActivityIndicator size="large" color="#ff0000" />
@@ -121,6 +132,27 @@ const VideoGridContent: React.FC = () => {
     return (
       <View style={styles.errorContainer}>
         <Text style={styles.errorText}>{error}</Text>
+      </View>
+    );
+  }
+
+  // Show skeleton loaders on initial load
+  if (loading && videos.length === 0) {
+    const skeletonCount = isMobile ? 6 : isTablet ? 8 : 12;
+    const skeletonData = Array.from({ length: skeletonCount }, (_, i) => i);
+
+    return (
+      <View style={styles.container}>
+        <FlatList
+          key={currentColumns}
+          data={skeletonData}
+          renderItem={renderSkeleton}
+          keyExtractor={(item) => `skeleton-${item}`}
+          numColumns={currentColumns}
+          columnWrapperStyle={currentColumns > 1 ? styles.columnWrapper : undefined}
+          contentContainerStyle={styles.contentContainer}
+        />
+        <HoverOverlay />
       </View>
     );
   }
