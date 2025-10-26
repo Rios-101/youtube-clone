@@ -10,34 +10,64 @@ const styles = StyleSheet.create({
   },
   cardContent: {
     backgroundColor: "#ffffff",
-    borderRadius: 16,
+    borderRadius: 12,
     shadowColor: "#000",
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.3,
-    shadowRadius: 24,
+    shadowOffset: { width: 0, height: 16 },
+    shadowOpacity: 0.25,
+    shadowRadius: 32,
     elevation: 50,
+    overflow: "hidden",
   },
   thumbnailContainer: {
     position: "relative",
     width: "100%",
     aspectRatio: 16 / 9,
     backgroundColor: "#202020",
-    borderRadius: 12,
-    borderBottomLeftRadius: 0,
-    borderBottomRightRadius: 0,
-    overflow: "hidden",
   },
   thumbnail: {
     width: "100%",
     height: "100%",
   },
+  timestampBadge: {
+    position: "absolute",
+    bottom: 8,
+    right: 8,
+    backgroundColor: "rgba(0, 0, 0, 0.85)",
+    paddingHorizontal: 5,
+    paddingVertical: 3,
+    borderRadius: 3,
+  },
+  timestampText: {
+    color: "#ffffff",
+    fontSize: 12,
+    fontWeight: "600",
+  },
   videoInfo: {
-    paddingHorizontal: 12,
-    paddingBottom: 12,
+    padding: 12,
+  },
+  topRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
+    marginBottom: 8,
+  },
+  leftSection: {
+    flex: 1,
+    flexDirection: "row",
+  },
+  channelAvatar: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: "#e0e0e0",
+    marginRight: 12,
+  },
+  textSection: {
+    flex: 1,
   },
   title: {
-    fontSize: 15,
-    fontWeight: "600",
+    fontSize: 14,
+    fontWeight: "500",
     color: "#0f0f0f",
     marginBottom: 4,
     lineHeight: 20,
@@ -47,32 +77,51 @@ const styles = StyleSheet.create({
     color: "#606060",
     marginBottom: 2,
   },
-  viewsAndDate: {
+  viewsInfo: {
     fontSize: 12,
     color: "#606060",
   },
-  description: {
-    fontSize: 12,
-    color: "#0f0f0f",
-    lineHeight: 18,
-    marginTop: 8,
+  menuIcon: {
+    width: 24,
+    height: 24,
+    justifyContent: "center",
+    alignItems: "center",
+    marginLeft: 8,
+  },
+  menuDot: {
+    width: 3,
+    height: 3,
+    borderRadius: 1.5,
+    backgroundColor: "#606060",
+    marginVertical: 1.5,
+  },
+  actionsContainer: {
+    flexDirection: "row",
+    justifyContent: "space-between",
     paddingTop: 8,
+    gap:"4px",
     borderTopWidth: 1,
     borderTopColor: "#e5e5e5",
   },
-  timestampBadge: {
-    position: "absolute",
-    bottom: 8,
-    right: 8,
-    backgroundColor: "rgba(0, 0, 0, 0.8)",
-    paddingHorizontal: 4,
-    paddingVertical: 2,
-    borderRadius: 4,
+  actionButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent:"center",
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    backgroundColor:"#F2F2F2",
+    width:"50%",
+    borderRadius:15
   },
-  timestampText: {
-    color: "#ffffff",
-    fontSize: 12,
-    fontWeight: "600",
+  actionIcon: {
+    width: 20,
+    height: 20,
+    marginRight: 8,
+  },
+  actionText: {
+    fontSize: 13,
+    color: "#0f0f0f",
+    fontWeight: "500",
   },
 });
 
@@ -129,7 +178,7 @@ const HoverOverlay: React.FC = () => {
         {
           top: hoverPosition.y - 8,
           left: hoverPosition.x - 8,
-          width: hoverPosition.width + 16,
+          width: hoverPosition.width * 1.15,
           transform: [{ scale: scaleAnim }],
         },
       ]}
@@ -146,18 +195,39 @@ const HoverOverlay: React.FC = () => {
           </View>
         </View>
         <View style={styles.videoInfo}>
-          <Text style={styles.title} numberOfLines={3}>
-            {hoveredVideo.snippet.title}
-          </Text>
-          <Text style={styles.channelName} numberOfLines={1}>
-            {hoveredVideo.snippet.channelTitle}
-          </Text>
-          <Text style={styles.viewsAndDate}>
-            {formatDate(hoveredVideo.snippet.publishedAt)}
-          </Text>
-          <Text style={styles.description} numberOfLines={3}>
-            {hoveredVideo.snippet.description || "No description available"}
-          </Text>
+          <View style={styles.topRow}>
+            <View style={styles.leftSection}>
+              <View style={styles.channelAvatar} />
+              <View style={styles.textSection}>
+                <Text style={styles.title} numberOfLines={2}>
+                  {hoveredVideo.snippet.title}
+                </Text>
+                <Text style={styles.channelName} numberOfLines={1}>
+                  {hoveredVideo.snippet.channelTitle}
+                </Text>
+                <Text style={styles.viewsInfo}>
+                  19K watching
+                </Text>
+              </View>
+            </View>
+            <View style={styles.menuIcon}>
+              <View style={styles.menuDot} />
+              <View style={styles.menuDot} />
+              <View style={styles.menuDot} />
+            </View>
+          </View>
+
+          <View style={styles.actionsContainer}>
+            <View style={styles.actionButton}>
+              <View style={styles.actionIcon} />
+              <Text style={styles.actionText}>Watch later</Text>
+            </View>
+            <View style={styles.actionButton}>
+              <View style={styles.actionIcon} />
+              <Text style={styles.actionText}>Add to queue</Text>
+            </View>
+            
+          </View>
         </View>
       </View>
     </Animated.View>
