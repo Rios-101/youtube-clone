@@ -195,11 +195,6 @@ const HoverOverlay: React.FC = () => {
   const scaleAnim = React.useRef(new Animated.Value(1)).current;
   const [showDropdown, setShowDropdown] = React.useState(false);
 
-  // Disable hover overlay on mobile and tablet devices
-  if (isMobile || isTablet) {
-    return null;
-  }
-
   React.useEffect(() => {
     if (hoveredVideo && hoverPosition) {
       Animated.spring(scaleAnim, {
@@ -252,7 +247,8 @@ const HoverOverlay: React.FC = () => {
     }
   };
 
-  if (!hoveredVideo || !hoverPosition) {
+  // Disable hover overlay on mobile and tablet devices, or if no video is hovered
+  if (isMobile || isTablet || !hoveredVideo || !hoverPosition) {
     return null;
   }
 
