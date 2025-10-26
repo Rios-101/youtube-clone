@@ -1,5 +1,7 @@
 import * as React from "react";
 import { View, Text, StyleSheet, TextInput, Pressable } from "react-native";
+import { IoMenu, IoSearch, IoNotificationsOutline, IoLogoYoutube } from "react-icons/io5";
+import { MdVideoCall } from "react-icons/md";
 
 const styles = StyleSheet.create({
   container: {
@@ -35,6 +37,7 @@ const styles = StyleSheet.create({
   logo: {
     flexDirection: "row",
     alignItems: "center",
+    gap: 5
   },
   logoIcon: {
     width: 32,
@@ -67,6 +70,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     fontSize: 16,
     outlineStyle: "none",
+    paddingVertical:10
   },
   searchButton: {
     width: 64,
@@ -121,10 +125,10 @@ const Header: React.FC = () => {
     <View style={styles.container}>
       <View style={styles.leftSection}>
         <Pressable style={styles.menuButton}>
-          <View style={styles.menuIcon} />
+          <IoMenu size={24} color="#030303" />
         </Pressable>
         <View style={styles.logo}>
-          <View style={styles.logoIcon} />
+          <IoLogoYoutube size={32} color="#FF0000" />
           <Text style={styles.logoText}>YouTube</Text>
         </View>
       </View>
@@ -138,7 +142,7 @@ const Header: React.FC = () => {
             onChangeText={setSearchQuery}
           />
           <Pressable style={styles.searchButton}>
-            <View style={styles.searchIcon} />
+            <IoSearch size={20} color="#030303" />
           </Pressable>
         </View>
       </View>
@@ -152,7 +156,7 @@ const Header: React.FC = () => {
             hoveredButton === "create" && styles.iconButtonHover,
           ]}
         >
-          <View style={styles.icon} />
+          <MdVideoCall size={24} color="#030303" />
         </Pressable>
         <Pressable
           onHoverIn={() => setHoveredButton("notifications")}
@@ -162,7 +166,7 @@ const Header: React.FC = () => {
             hoveredButton === "notifications" && styles.iconButtonHover,
           ]}
         >
-          <View style={styles.icon} />
+          <IoNotificationsOutline size={24} color="#030303" />
         </Pressable>
         <View style={styles.userAvatar} />
       </View>

@@ -1,5 +1,19 @@
 import * as React from "react";
 import { View, Text, StyleSheet, Pressable, ScrollView } from "react-native";
+import {
+  IoHome,
+  IoPersonOutline
+} from "react-icons/io5";
+import {
+  MdSubscriptions,
+  MdHistory,
+  MdPlaylistPlay,
+  MdVideoLibrary,
+  MdWatchLater,
+  MdThumbUpAlt,
+  MdDownload
+} from "react-icons/md";
+import { SiYoutubeshorts } from "react-icons/si";
 
 const styles = StyleSheet.create({
   container: {
@@ -31,8 +45,8 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
     marginRight: 24,
-    backgroundColor: "#909090",
-    borderRadius: 2,
+    justifyContent: "center",
+    alignItems: "center",
   },
   menuText: {
     fontSize: 14,
@@ -59,28 +73,31 @@ const styles = StyleSheet.create({
 interface MenuItem {
   id: string;
   label: string;
-  icon?: string;
+  icon: React.ReactNode;
 }
 
 const mainMenuItems: MenuItem[] = [
-  { id: "home", label: "Home" },
-  { id: "explore", label: "Explore" },
-  { id: "shorts", label: "Shorts" },
-  { id: "subscriptions", label: "Subscriptions" },
+  { id: "home", label: "Home", icon: <IoHome size={24} color="#030303" /> },
+  { id: "shorts", label: "Shorts", icon: <SiYoutubeshorts size={24} color="#030303" /> },
+  { id: "subscriptions", label: "Subscriptions", icon: <MdSubscriptions size={24} color="#030303" /> },
 ];
 
 const libraryMenuItems: MenuItem[] = [
-  { id: "library", label: "Library" },
-  { id: "history", label: "History" },
-  { id: "your-videos", label: "Your videos" },
-  { id: "watch-later", label: "Watch later" },
-  { id: "liked", label: "Liked videos" },
+  { id: "you", label: "You", icon: <IoPersonOutline size={24} color="#030303" /> },
+  { id: "history", label: "History", icon: <MdHistory size={24} color="#030303" /> },
+  { id: "playlists", label: "Playlists", icon: <MdPlaylistPlay size={24} color="#030303" /> },
+  { id: "your-videos", label: "Your videos", icon: <MdVideoLibrary size={24} color="#030303" /> },
+  { id: "watch-later", label: "Watch later", icon: <MdWatchLater size={24} color="#030303" /> },
+  { id: "liked", label: "Liked videos", icon: <MdThumbUpAlt size={24} color="#030303" /> },
+  { id: "downloads", label: "Downloads", icon: <MdDownload size={24} color="#030303" /> },
 ];
 
 const subscriptionItems: MenuItem[] = [
-  { id: "sub1", label: "Channel 1" },
-  { id: "sub2", label: "Channel 2" },
-  { id: "sub3", label: "Channel 3" },
+  { id: "sub1", label: "ESA Speedrunning", icon: <View style={{width: 24, height: 24, borderRadius: 12, backgroundColor: "#ff0000"}} /> },
+  { id: "sub2", label: "Adult Swim", icon: <View style={{width: 24, height: 24, borderRadius: 12, backgroundColor: "#00ff00"}} /> },
+  { id: "sub3", label: "Cracked", icon: <View style={{width: 24, height: 24, borderRadius: 12, backgroundColor: "#0000ff"}} /> },
+  { id: "sub4", label: "WatchMojo.com", icon: <View style={{width: 24, height: 24, borderRadius: 12, backgroundColor: "#ffff00"}} /> },
+  { id: "sub5", label: "Bigg Jah", icon: <View style={{width: 24, height: 24, borderRadius: 12, backgroundColor: "#ff00ff"}} /> },
 ];
 
 const Sidebar: React.FC = () => {
@@ -103,7 +120,7 @@ const Sidebar: React.FC = () => {
           isActive && styles.menuItemActive,
         ]}
       >
-        <View style={styles.menuIcon} />
+        <View style={styles.menuIcon}>{item.icon}</View>
         <Text style={[styles.menuText, isActive && styles.menuTextActive]}>
           {item.label}
         </Text>
