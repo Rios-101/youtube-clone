@@ -1,12 +1,12 @@
 import * as React from "react";
-import { View, Text, Image, StyleSheet, Animated } from "react-native";
+import { View, Text, Image, StyleSheet, Animated, Pressable } from "react-native";
 import { useHover } from "../context/HoverContext";
 
 const styles = StyleSheet.create({
   overlay: {
     position: "fixed" as any,
     zIndex: 999999,
-    pointerEvents: "none",
+    pointerEvents: "auto",
   },
   cardContent: {
     backgroundColor: "#ffffff",
@@ -111,7 +111,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     backgroundColor:"#F2F2F2",
     width:"50%",
-    borderRadius:15
+    borderRadius:15,
+    cursor:"pointer"
   },
   actionText: {
     fontSize: 13,
@@ -158,11 +159,39 @@ const styles = StyleSheet.create({
   queueLineLong: {
     width: 18,
   },
+  // Dropdown menu styles
+  dropdown: {
+    position: "absolute",
+    top: -150,
+    right: 20,
+    backgroundColor: "#ffffff",
+    borderRadius: 8,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 12,
+    elevation: 8,
+    minWidth: 200,
+    paddingVertical: 8,
+    zIndex: 1000000,
+  },
+  dropdownItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+  },
+  dropdownItemText: {
+    fontSize: 14,
+    color: "#0f0f0f",
+    marginLeft: 12,
+  },
 });
 
 const HoverOverlay: React.FC = () => {
-  const { hoveredVideo, hoverPosition } = useHover();
+  const { hoveredVideo, hoverPosition, setHoveredVideo } = useHover();
   const scaleAnim = React.useRef(new Animated.Value(1)).current;
+  const [showDropdown, setShowDropdown] = React.useState(false);
 
   React.useEffect(() => {
     if (hoveredVideo && hoverPosition) {
@@ -181,6 +210,20 @@ const HoverOverlay: React.FC = () => {
       }).start();
     }
   }, [hoveredVideo, hoverPosition]);
+
+  const handleMouseEnter = () => {
+    // Keep overlay visible when hovering over it
+  };
+
+  const handleMouseLeave = () => {
+    // Close overlay when leaving
+    setShowDropdown(false);
+    setHoveredVideo(null, null);
+  };
+
+  const handleMenuClick = () => {
+    setShowDropdown(!showDropdown);
+  };
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
@@ -217,6 +260,9 @@ const HoverOverlay: React.FC = () => {
           transform: [{ scale: scaleAnim }],
         },
       ]}
+      // @ts-ignore - onMouseEnter/onMouseLeave work in React Native Web
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
     >
       <View style={styles.cardContent}>
         <View style={styles.thumbnailContainer}>
@@ -245,11 +291,30 @@ const HoverOverlay: React.FC = () => {
                 </Text>
               </View>
             </View>
-            <View style={styles.menuIcon}>
+            <Pressable onPress={handleMenuClick} style={styles.menuIcon}>
               <View style={styles.menuDot} />
               <View style={styles.menuDot} />
               <View style={styles.menuDot} />
-            </View>
+            </Pressable>
+            {showDropdown && (
+              <View style={styles.dropdown}>
+                <Pressable style={styles.dropdownItem}>
+                  <Text style={styles.dropdownItemText}>Add to queue</Text>
+                </Pressable>
+                <Pressable style={styles.dropdownItem}>
+                  <Text style={styles.dropdownItemText}>Share</Text>
+                </Pressable>
+                <Pressable style={styles.dropdownItem}>
+                  <Text style={styles.dropdownItemText}>Not interested</Text>
+                </Pressable>
+                <Pressable style={styles.dropdownItem}>
+                  <Text style={styles.dropdownItemText}>Don't recommend channel</Text>
+                </Pressable>
+                <Pressable style={styles.dropdownItem}>
+                  <Text style={styles.dropdownItemText}>Report</Text>
+                </Pressable>
+              </View>
+            )}
           </View>
 
           <View style={styles.actionsContainer}>

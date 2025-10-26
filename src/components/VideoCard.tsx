@@ -67,7 +67,7 @@ const styles = StyleSheet.create({
 
 const VideoCard: React.FC<VideoCardProps> = ({ video }) => {
   const { setHoveredVideo } = useHover();
-  const hoverTimeoutRef = React.useRef<NodeJS.Timeout | null>(null);
+  const hoverTimeoutRef = React.useRef<number | null>(null);
   const cardRef = React.useRef<any>(null);
 
   const formatDate = (dateString: string) => {
@@ -115,7 +115,7 @@ const VideoCard: React.FC<VideoCardProps> = ({ video }) => {
       clearTimeout(hoverTimeoutRef.current);
       hoverTimeoutRef.current = null;
     }
-    setHoveredVideo(null, null);
+    // Don't hide the overlay here - let the HoverOverlay handle it when mouse leaves
   };
 
   React.useEffect(() => {
