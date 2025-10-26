@@ -1,5 +1,6 @@
 import * as React from "react";
 import { View, Text, Image, StyleSheet, Animated, Pressable } from "react-native";
+import YouTube from "react-youtube";
 import { useHover } from "../context/HoverContext";
 import { useResponsive } from "../hooks/useResponsive";
 
@@ -192,6 +193,8 @@ const HoverOverlay: React.FC = () => {
   const { isMobile, isTablet } = useResponsive();
   const scaleAnim = React.useRef(new Animated.Value(1)).current;
   const [showDropdown, setShowDropdown] = React.useState(false);
+  const [showPlayer, setShowPlayer] = React.useState(false);
+  const playerRef = React.useRef<any>(null);
 
   React.useEffect(() => {
     if (hoveredVideo && hoverPosition) {
@@ -201,6 +204,16 @@ const HoverOverlay: React.FC = () => {
         friction: 7,
         useNativeDriver: true,
       }).start();
+
+      // Start playing video after 1 second
+      const playTimer = setTimeout(() => {
+        setShowPlayer(true);
+      }, 1000);
+
+      return () => {
+        clearTimeout(playTimer);
+        setShowPlayer(false);
+      };
     } else {
       Animated.spring(scaleAnim, {
         toValue: 1,
@@ -208,6 +221,7 @@ const HoverOverlay: React.FC = () => {
         friction: 7,
         useNativeDriver: true,
       }).start();
+      setShowPlayer(false);
     }
   }, [hoveredVideo, hoverPosition]);
 
@@ -223,6 +237,28 @@ const HoverOverlay: React.FC = () => {
 
   const handleMenuClick = () => {
     setShowDropdown(!showDropdown);
+  };
+
+  const onPlayerReady = (event: any) => {
+    playerRef.current = event.target;
+    // Mute and play the video
+    event.target.mute();
+    event.target.playVideo();
+  };
+
+  const playerOpts = {
+    width: "100%",
+    height: "100%",
+    playerVars: {
+      autoplay: 1,
+      mute: 1,
+      controls: 0,
+      modestbranding: 1,
+      rel: 0,
+      showinfo: 0,
+      fs: 0,
+      disablekb: 1,
+    },
   };
 
   const formatDate = (dateString: string) => {
@@ -267,14 +303,25 @@ const HoverOverlay: React.FC = () => {
     >
       <View style={styles.cardContent}>
         <View style={styles.thumbnailContainer}>
-          <Image
-            source={{ uri: hoveredVideo.snippet.thumbnails.high.url }}
-            style={styles.thumbnail}
-            resizeMode="cover"
-          />
-          <View style={styles.timestampBadge}>
-            <Text style={styles.timestampText}>10:23</Text>
-          </View>
+          {showPlayer ? (
+            <YouTube
+              videoId={hoveredVideo.id.videoId}
+              opts={playerOpts}
+              onReady={onPlayerReady}
+              style={{ width: "100%", height: "100%" }}
+            />
+          ) : (
+            <>
+              <Image
+                source={{ uri: hoveredVideo.snippet.thumbnails.high.url }}
+                style={styles.thumbnail}
+                resizeMode="cover"
+              />
+              <View style={styles.timestampBadge}>
+                <Text style={styles.timestampText}>10:23</Text>
+              </View>
+            </>
+          )}
         </View>
         <View style={styles.videoInfo}>
           <View style={styles.topRow}>
