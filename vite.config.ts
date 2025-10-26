@@ -17,5 +17,8 @@ import { defineConfig } from "vite";
       },
     },
   },
+  server: {
+    allowedHosts: ["58v9x5-5173.csb.app"],
+  },
   });
   
