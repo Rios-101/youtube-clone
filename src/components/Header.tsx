@@ -2,6 +2,7 @@ import * as React from "react";
 import { View, Text, StyleSheet, TextInput, Pressable } from "react-native";
 import { IoMenu, IoSearch, IoNotificationsOutline, IoLogoYoutube } from "react-icons/io5";
 import { MdVideoCall } from "react-icons/md";
+import { useSearch } from "../context/SearchContext";
 
 const styles = StyleSheet.create({
   container: {
@@ -118,8 +119,21 @@ const styles = StyleSheet.create({
 });
 
 const Header: React.FC = () => {
-  const [searchQuery, setSearchQuery] = React.useState("");
+  const { searchQuery: globalSearchQuery, setSearchQuery: setGlobalSearchQuery } = useSearch();
+  const [inputValue, setInputValue] = React.useState(globalSearchQuery);
   const [hoveredButton, setHoveredButton] = React.useState<string | null>(null);
+
+  const handleSearch = () => {
+    if (inputValue.trim()) {
+      setGlobalSearchQuery(inputValue.trim());
+    }
+  };
+
+  const handleKeyPress = (e: any) => {
+    if (e.key === 'Enter') {
+      handleSearch();
+    }
+  };
 
   return (
     <View style={styles.container}>
@@ -138,10 +152,13 @@ const Header: React.FC = () => {
           <TextInput
             style={styles.searchInput}
             placeholder="Search"
-            value={searchQuery}
-            onChangeText={setSearchQuery}
+            value={inputValue}
+            onChangeText={setInputValue}
+            onSubmitEditing={handleSearch}
+            // @ts-ignore - onKeyPress works in React Native Web
+            onKeyPress={handleKeyPress}
           />
-          <Pressable style={styles.searchButton}>
+          <Pressable style={styles.searchButton} onPress={handleSearch}>
             <IoSearch size={20} color="#030303" />
           </Pressable>
         </View>

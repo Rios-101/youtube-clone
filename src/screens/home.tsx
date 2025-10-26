@@ -3,6 +3,7 @@ import { View, StyleSheet } from "react-native";
 import Header from "../components/Header";
 import Sidebar from "../components/Sidebar";
 import VideoGrid from "../components/VideoGrid";
+import { SearchProvider } from "../context/SearchContext";
 
 const styles = StyleSheet.create({
   container: {
@@ -26,15 +27,17 @@ const styles = StyleSheet.create({
 
 const Home = () => {
   return (
-    <View style={styles.container}>
-      <Header />
-      <View style={styles.mainContent}>
-        <Sidebar />
-        <View style={styles.contentArea}>
-          <VideoGrid />
+    <SearchProvider>
+      <View style={styles.container}>
+        <Header />
+        <View style={styles.mainContent}>
+          <Sidebar />
+          <View style={styles.contentArea}>
+            <VideoGrid />
+          </View>
         </View>
       </View>
-    </View>
+    </SearchProvider>
   );
 };
 

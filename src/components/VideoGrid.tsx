@@ -10,6 +10,7 @@ import { searchVideos, VideoItem } from "../services/youtubeAPI";
 import VideoCard from "./VideoCard";
 import { HoverProvider } from "../context/HoverContext";
 import HoverOverlay from "./HoverOverlay";
+import { useSearch } from "../context/SearchContext";
 
 const styles = StyleSheet.create({
   container: {
@@ -42,6 +43,7 @@ const styles = StyleSheet.create({
 });
 
 const VideoGridContent: React.FC = () => {
+  const { searchQuery } = useSearch();
   const [videos, setVideos] = React.useState<VideoItem[]>([]);
   const [loading, setLoading] = React.useState(false);
   const [nextPageToken, setNextPageToken] = React.useState<string | undefined>();
@@ -55,7 +57,7 @@ const VideoGridContent: React.FC = () => {
       setError(null);
 
       const token = isInitial ? undefined : nextPageToken;
-      const response = await searchVideos("programming", token, 20);
+      const response = await searchVideos(searchQuery, token, 20);
 
       setVideos((prev) => (isInitial ? response.items : [...prev, ...response.items]));
       setNextPageToken(response.nextPageToken);
@@ -69,7 +71,7 @@ const VideoGridContent: React.FC = () => {
 
   React.useEffect(() => {
     loadVideos(true);
-  }, []);
+  }, [searchQuery]);
 
   const handleEndReached = () => {
     if (nextPageToken && !loading) {
