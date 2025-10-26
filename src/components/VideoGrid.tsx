@@ -1,0 +1,120 @@
+import * as React from "react";
+import {
+  View,
+  FlatList,
+  StyleSheet,
+  ActivityIndicator,
+  Text,
+} from "react-native";
+import { searchVideos, VideoItem } from "../services/youtubeAPI";
+import VideoCard from "./VideoCard";
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: "#f9f9f9",
+     zIndex: 0
+  },
+  contentContainer: {
+    padding: 16,
+  },
+  columnWrapper: {
+    justifyContent: "space-between",
+  },
+  loadingContainer: {
+    padding: 20,
+    alignItems: "center",
+  },
+  errorContainer: {
+    padding: 20,
+    alignItems: "center",
+  },
+  errorText: {
+    color: "#ff0000",
+    fontSize: 14,
+  },
+  itemContainer: {
+    width: "32%",
+    marginBottom: 16,
+    overflow: "visible",
+    
+  },
+});
+
+const VideoGrid: React.FC = () => {
+  const [videos, setVideos] = React.useState<VideoItem[]>([]);
+  const [loading, setLoading] = React.useState(false);
+  const [nextPageToken, setNextPageToken] = React.useState<string | undefined>();
+  const [error, setError] = React.useState<string | null>(null);
+
+  const loadVideos = async (isInitial = false) => {
+    if (loading) return;
+
+    try {
+      setLoading(true);
+      setError(null);
+
+      const token = isInitial ? undefined : nextPageToken;
+      const response = await searchVideos("programming", token, 20);
+
+      setVideos((prev) => (isInitial ? response.items : [...prev, ...response.items]));
+      setNextPageToken(response.nextPageToken);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load videos");
+      console.error("Error loading videos:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  React.useEffect(() => {
+    loadVideos(true);
+  }, []);
+
+  const handleEndReached = () => {
+    if (nextPageToken && !loading) {
+      loadVideos(false);
+    }
+  };
+
+  const renderItem = ({ item }: { item: VideoItem }) => (
+    <View style={styles.itemContainer}>
+      <VideoCard video={item} />
+    </View>
+  );
+
+  const renderFooter = () => {
+    if (!loading) return null;
+    return (
+      <View style={styles.loadingContainer}>
+        <ActivityIndicator size="large" color="#ff0000" />
+      </View>
+    );
+  };
+
+  if (error && videos.length === 0) {
+    return (
+      <View style={styles.errorContainer}>
+        <Text style={styles.errorText}>{error}</Text>
+      </View>
+    );
+  }
+
+  return (
+    <View style={styles.container}>
+      <FlatList
+        data={videos}
+        renderItem={renderItem}
+        keyExtractor={(item, index) => `${item.id.videoId}-${index}`}
+        numColumns={3}
+        columnWrapperStyle={styles.columnWrapper}
+        contentContainerStyle={styles.contentContainer}
+        onEndReached={handleEndReached}
+        onEndReachedThreshold={0.5}
+        ListFooterComponent={renderFooter}
+      />
+    </View>
+  );
+};
+
+export default VideoGrid;
