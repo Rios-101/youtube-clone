@@ -36,8 +36,6 @@ const styles = StyleSheet.create({
   itemContainer: {
     width: "32%",
     marginBottom: 16,
-    overflow: "visible",
-    
   },
 });
 

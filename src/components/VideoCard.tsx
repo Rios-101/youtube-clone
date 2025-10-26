@@ -11,14 +11,6 @@ const styles = StyleSheet.create({
     marginBottom: 16,
     cursor: "pointer",
     position: "relative",
-     zIndex: 0
-  },
-  containerHovered: {
-    zIndex: 99999,
-  },
-  cardWrapper: {
-    position: "relative",
-     zIndex: 0
   },
   cardContent: {
     position: "relative",
