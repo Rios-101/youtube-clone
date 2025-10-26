@@ -113,15 +113,50 @@ const styles = StyleSheet.create({
     width:"50%",
     borderRadius:15
   },
-  actionIcon: {
-    width: 20,
-    height: 20,
-    marginRight: 8,
-  },
   actionText: {
     fontSize: 13,
     color: "#0f0f0f",
     fontWeight: "500",
+  },
+  // Clock icon for Watch Later
+  clockIcon: {
+    width: 18,
+    height: 18,
+    borderWidth: 2,
+    borderColor: "#000",
+    borderRadius: 9,
+    marginRight: 8,
+    position: "relative",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  clockHand: {
+    position: "absolute",
+    width: 1.5,
+    height: 5,
+    backgroundColor: "#000",
+    top: 2,
+    left: 7,
+  },
+  // Queue/Playlist icon
+  queueIconContainer: {
+    width: 20,
+    height: 20,
+    marginRight: 8,
+    justifyContent: "center",
+  },
+  queueLine: {
+    height: 2.5,
+    backgroundColor: "#000",
+    marginVertical: 1.5,
+    borderRadius: 1,
+  },
+  queueLineShort: {
+    width: 14,
+    marginLeft: 3,
+  },
+  queueLineLong: {
+    width: 18,
   },
 });
 
@@ -219,14 +254,20 @@ const HoverOverlay: React.FC = () => {
 
           <View style={styles.actionsContainer}>
             <View style={styles.actionButton}>
-              <View style={styles.actionIcon} />
+              <View style={styles.clockIcon}>
+                <View style={styles.clockHand} />
+              </View>
               <Text style={styles.actionText}>Watch later</Text>
             </View>
             <View style={styles.actionButton}>
-              <View style={styles.actionIcon} />
+              <View style={styles.queueIconContainer}>
+                <View style={[styles.queueLine, styles.queueLineShort]} />
+                <View style={[styles.queueLine, styles.queueLineLong]} />
+                <View style={[styles.queueLine, styles.queueLineShort]} />
+              </View>
               <Text style={styles.actionText}>Add to queue</Text>
             </View>
-            
+
           </View>
         </View>
       </View>
